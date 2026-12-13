@@ -37,6 +37,41 @@ svg{display:block;max-width:100%;height:auto}
 </style>
 </head>
 <body>
+<style>
+.toc{position:fixed;top:0;left:0;bottom:0;z-index:20;width:min(300px,86vw);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:20px 16px 28px;border-right:1px solid var(--ln);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgb(0 0 0/.25)}
+.toc.open{transform:none}
+.toc .ttl{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 12px}
+.toc .grp{border-left:5px solid var(--c);padding:0 0 12px 12px}
+.toc a{display:block;text-decoration:none;color:var(--mut);font-size:14px;line-height:1.35;padding:3px 0}
+.toc .g{font-weight:700;font-size:15px;color:var(--ink);padding-bottom:4px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:700}
+.toc a:focus-visible,.tbtn:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--ln);padding:6px max(16px,4vw)}
+.tbtn{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--ln);border-radius:999px;min-height:44px;padding:0 16px;display:flex;align-items:center;gap:10px;cursor:pointer;max-width:100%}
+.tbtn span{color:var(--mut);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrim{position:fixed;inset:0;z-index:15;background:rgb(0 0 0/.35);display:none}
+.scrim.open{display:block}
+html{scroll-padding-top:68px}
+@media(min-width:900px){
+html{scroll-padding-top:24px}
+body{padding-left:260px}
+.topbar,.scrim{display:none!important}
+.toc{width:260px;transform:none;box-shadow:none}
+}
+@media print{.toc,.topbar,.scrim{display:none!important}body{padding-left:0}}
+</style>
+<div class="topbar"><button class="tbtn" id="tbtn" type="button" aria-controls="toc" aria-expanded="false">☰ Contents <span id="tcur"></span></button></div>
+<div class="scrim" id="scrim"></div>
+<nav class="toc" id="toc" aria-label="Contents">
+<p class="ttl">CSE 427 · Weeks 6–10</p>
+<div class="grp" style="--c:var(--r)"><a class="g" href="#w6">Week 6 · Naming, part 2</a><a href="#nd">Neighbor Discovery</a><a href="#coap">CoAP</a><a href="#mqttsn">MQTT-SN</a><a href="#choose">Choosing a protocol</a></div>
+<div class="grp" style="--c:var(--b)"><a class="g" href="#w7">Week 7 · Routing and RPL</a><a href="#coll">Collection</a><a href="#etx">ETX</a><a href="#rpl">DODAG and Rank</a><a href="#of">Objective functions</a><a href="#msgs">Control messages</a><a href="#trickle">Trickle</a><a href="#down">Downward routes</a><a href="#path">Pathologies</a></div>
+<div class="grp" style="--c:var(--g)"><a class="g" href="#cov">Coverage and topology control</a><a href="#ranges">Two ranges</a><a href="#ktypes">Coverage types</a><a href="#density">Density</a><a href="#sleep">Sleep scheduling</a><a href="#tpc">TX power</a><a href="#leach">LEACH</a><a href="#lab9">Lab 9 and vineyard</a></div>
+<div class="grp" style="--c:var(--a)"><a class="g" href="#w10">Week 10 · In-network processing</a><a href="#bits">Cost of bits</a><a href="#tag">TAG</a><a href="#comp">Compression</a><a href="#event">Event detection</a><a href="#tinyml">TinyML</a><a href="#lab10">Lab 10 and vehicles</a></div>
+<div class="grp" style="--c:var(--k)"><a class="g" href="#formulas">Formula sheet</a></div>
+<div class="grp" style="--c:var(--k)"><a class="g" href="#qa">Questions</a><a href="#qa">Week 6 questions</a><a href="#qb">Week 7 questions</a><a href="#qc">Coverage questions</a><a href="#qd">Week 10 questions</a><a href="#qx">Mixed questions</a></div>
+</nav>
 
 <style>
 .hero{padding:clamp(28px,5vw,64px) max(16px,5vw) clamp(24px,4vw,48px);border-bottom:6px solid var(--k)}
@@ -51,7 +86,8 @@ svg{display:block;max-width:100%;height:auto}
 .map b{display:block;font-size:19px;line-height:1.3}
 .map span{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;color:var(--mut)}
 .map a{text-decoration:none}.map a:hover{text-decoration:underline}
-@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1180px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){.hero{padding-left:0;padding-right:0}.hero .in{grid-template-columns:minmax(0,1fr);max-width:860px;padding:0 max(16px,4vw)}.hero .map{display:none}}
 </style>
 <header class="hero">
 <div class="in">
@@ -73,6 +109,7 @@ svg{display:block;max-width:100%;height:auto}
 </ol>
 </div>
 </header>
+
 
 <style>
 .sec{border-top:10px solid var(--c);padding:clamp(28px,4vw,52px) 0 12px}
@@ -1108,6 +1145,22 @@ details.q summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 {const open=()=>document.querySelectorAll('details.q').forEach(d=>{d.dataset.was=d.open?1:0;d.open=true});
 const back=()=>document.querySelectorAll('details.q').forEach(d=>{d.open=d.dataset.was==='1'});
 addEventListener('beforeprint',open);addEventListener('afterprint',back);}
+{const toc=document.getElementById('toc'),btn=document.getElementById('tbtn'),scrim=document.getElementById('scrim'),tcur=document.getElementById('tcur');
+const links=[...toc.querySelectorAll('a')];
+const targets=[...new Set(links.map(a=>a.getAttribute('href').slice(1)))].map(id=>document.getElementById(id)).filter(Boolean);
+const setOpen=o=>{toc.classList.toggle('open',o);scrim.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+btn.addEventListener('click',()=>setOpen(!toc.classList.contains('open')));
+scrim.addEventListener('click',()=>setOpen(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+links.forEach(a=>a.addEventListener('click',()=>setOpen(false)));
+let cur=null;
+const mark=()=>{let best=null;for(const t of targets){if(t.getBoundingClientRect().top<=120)best=t;}
+ if(best===cur)return;cur=best;links.forEach(a=>a.classList.remove('on'));tcur.textContent='';if(!best)return;
+ const hit=links.filter(a=>a.getAttribute('href')==='#'+best.id);
+ hit.forEach(a=>{a.classList.add('on');a.closest('.grp').querySelector('.g').classList.add('on')});
+ const sub=hit.find(a=>!a.classList.contains('g'))||hit[0];if(sub)tcur.textContent=sub.textContent;
+ if(sub){const r=sub.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.top<tr.top+40||r.bottom>tr.bottom-40)toc.scrollTop+=r.top-tr.top-tr.height/2;}};
+addEventListener('scroll',mark,{passive:true});mark();}
 </script>
 </body>
 </html>
